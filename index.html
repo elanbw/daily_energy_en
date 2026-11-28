@@ -21,6 +21,7 @@
     }
 
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body {
       margin: 0;
       color: var(--ink);
@@ -44,7 +45,9 @@
     .eyebrow { margin: 0 0 8px; color: var(--teal); font-family: Arial, sans-serif; font-size: 11px; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; }
     h1 { max-width: 620px; margin: 0; font-size: clamp(36px, 5vw, 66px); line-height: .98; letter-spacing: -.04em; }
     .intro { max-width: 580px; margin: 18px 0 0; color: var(--muted); font-size: 18px; line-height: 1.5; }
-    .header-note { align-self: flex-end; max-width: 210px; color: var(--teal-dark); font-size: 14px; line-height: 1.35; }
+    .header-side { align-self: stretch; display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 16px; }
+    .header-note { max-width: 210px; margin: 0; color: var(--teal-dark); font-size: 14px; line-height: 1.35; text-align: right; }
+    .toggles { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
     .layout { display: grid; grid-template-columns: 365px 1fr; gap: 24px; align-items: start; padding-bottom: 50px; }
     .panel, .result-card { background: var(--card); border: 1px solid rgba(220, 230, 223, .9); border-radius: 18px; box-shadow: var(--shadow); }
     .panel { padding: 25px; }
@@ -56,11 +59,15 @@
     input, select { width: 100%; padding: 12px 13px; border: 1px solid var(--line); border-radius: 9px; background: #fbfdfb; color: var(--ink); font: 15px Arial, sans-serif; outline: none; }
     input:focus, select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(14, 119, 112, .12); }
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .feet-inches { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .segment { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; }
     .segment label { margin: 0; cursor: pointer; }
     .segment input { position: absolute; opacity: 0; pointer-events: none; }
     .segment span { display: block; padding: 9px 4px; border-radius: 6px; color: var(--muted); font: 12px Arial, sans-serif; text-align: center; }
     .segment input:checked + span { background: var(--mint); color: var(--teal-dark); font-weight: 700; }
+    .segment input:focus-visible + span { outline: 2px solid var(--teal); outline-offset: 1px; }
+    .segment.compact { grid-template-columns: repeat(2, auto); gap: 3px; padding: 3px; background: rgba(255, 255, 255, .75); }
+    .segment.compact span { padding: 6px 11px; white-space: nowrap; }
     .action { width: 100%; margin-top: 22px; padding: 14px 18px; border: 0; border-radius: 9px; cursor: pointer; background: var(--teal); color: white; font: 700 14px Arial, sans-serif; transition: transform .2s, background .2s; }
     .action:hover { background: var(--teal-dark); transform: translateY(-1px); }
     .action.secondary { margin-top: 9px; background: var(--mint); color: var(--teal-dark); }
@@ -116,7 +123,7 @@
       .metric-grid, .split { margin-top: 15px; }
     }
     @media (max-width: 850px) { header { padding-bottom: 35px; } .header-note { display: none; } .layout { grid-template-columns: 1fr; } .panel { max-width: 560px; width: 100%; } }
-    @media (max-width: 570px) { .shell { width: min(100% - 24px, 520px); } h1 { font-size: 43px; } .metric-grid, .split { grid-template-columns: 1fr; } .metric-grid { grid-template-columns: repeat(3, 1fr); } .result-card, .panel { padding: 19px; } .metric { padding: 14px 10px; } .metric-value { font-size: 20px; } }
+    @media (max-width: 570px) { .shell { width: min(100% - 24px, 520px); } header { align-items: flex-start; } .toggles { flex-direction: column; align-items: flex-end; } h1 { font-size: 43px; } .metric-grid, .split { grid-template-columns: 1fr; } .metric-grid { grid-template-columns: repeat(3, 1fr); } .result-card, .panel { padding: 19px; } .metric { padding: 14px 10px; } .metric-value { font-size: 20px; } }
   </style>
 </head>
 <body>
@@ -124,187 +131,397 @@
     <header>
       <div>
         <div class="brand"><span class="brand-mark">＋</span> daily energy</div>
-        <p class="eyebrow" style="margin-top: 52px;">Your energy and nutrient needs</p>
+        <p class="eyebrow" style="margin-top: 52px;" data-i18n="eyebrow">Your energy and nutrient needs</p>
       </div>
-      <p class="header-note">Use these numbers as a guide for your day, not as a rigid target.</p>
+      <div class="header-side">
+        <div class="toggles">
+          <div class="segment compact" role="radiogroup" data-i18n-aria="language" aria-label="Language">
+            <label><input type="radio" name="lang" value="en" checked><span>EN</span></label>
+            <label><input type="radio" name="lang" value="de"><span>DE</span></label>
+          </div>
+          <div class="segment compact" role="radiogroup" data-i18n-aria="units" aria-label="Units">
+            <label><input type="radio" name="units" value="metric" checked><span>kg · cm</span></label>
+            <label><input type="radio" name="units" value="imperial"><span>lb · ft</span></label>
+          </div>
+        </div>
+        <p class="header-note" data-i18n="headerNote">Use these numbers as a guide for your day, not as a rigid target.</p>
+      </div>
     </header>
 
     <main class="layout">
-      <form class="panel" id="energy-form" oninput="calculate()" onchange="calculate()">
-        <h2>Your details</h2>
-        <p class="panel-copy">Your personal details help make the estimate more accurate.</p>
+      <form class="panel" id="energy-form">
+        <h2 data-i18n="yourDetails">Your details</h2>
+        <p class="panel-copy" data-i18n="panelCopy">Your personal details help make the estimate more accurate.</p>
         <div class="field">
-          <label for="age">Age <span>years</span></label>
+          <label for="age"><b data-i18n="age">Age</b> <span data-i18n="years">years</span></label>
           <input id="age" type="number" min="14" max="100" value="30" required>
         </div>
         <div class="two-col">
-          <div class="field"><label for="height">Height <span>cm</span></label><input id="height" type="number" min="120" max="230" value="175" required></div>
-          <div class="field"><label for="weight">Weight <span>kg</span></label><input id="weight" type="number" min="35" max="250" step="0.1" value="70" required></div>
-        </div>
-        <div class="field">
-          <label>Sex</label>
-          <div class="segment">
-            <label><input type="radio" name="sex" value="female" checked><span>Female</span></label>
-            <label><input type="radio" name="sex" value="male"><span>Male</span></label>
+          <div class="field" id="height-metric">
+            <label for="height"><b data-i18n="height">Height</b> <span>cm</span></label>
+            <input id="height" type="number" min="120" max="230" value="175">
+          </div>
+          <div class="field" id="height-imperial" hidden>
+            <label for="height-ft"><b data-i18n="height">Height</b> <span>ft · in</span></label>
+            <div class="feet-inches">
+              <input id="height-ft" type="number" min="3" max="7" value="5" aria-label="feet">
+              <input id="height-in" type="number" min="0" max="11" value="9" aria-label="inches">
+            </div>
+          </div>
+          <div class="field">
+            <label for="weight"><b data-i18n="weight">Weight</b> <span id="weight-unit">kg</span></label>
+            <input id="weight" type="number" min="35" max="250" step="0.1" value="70" required>
           </div>
         </div>
-        <div class="field"><label for="activity">Activity level</label><select id="activity">
-          <option value="1.2">Exclusively sitting or lying lifestyle (elderly, frail people) (PAL 1.2)</option>
-          <option value="1.45">Exclusively seated work with little or no strenuous leisure activity (office workers) (PAL 1.4-1.5)</option>
-          <option value="1.65" selected>Seated work with some walking or standing (lab technicians, drivers) (PAL 1.6-1.7)</option>
-          <option value="1.85">Mostly walking and standing work (homemakers, salespeople, servers, tradespeople) (PAL 1.8-1.9)</option>
-          <option value="2.2">Physically demanding work (PAL 2.0-2.4)</option></select></div>
-        <div class="field"><label for="sport">Exercise per week</label><select id="sport"><option value="0">No regular exercise (PAL +0.0)</option>
-          <option value="0.3">Exercise or strenuous leisure activity (30-60 min, 4-5x/week) (PAL +0.3)</option></select></div>
-        <div class="field"><label for="body-type">Body type</label><select id="body-type"><option value="ectomorph">Ectomorph (lean, slender)</option><option value="endomorph">Endomorph (stocky, sturdy)</option><option value="mesomorph" selected>Mesomorph (athletic, in between)</option></select></div>
-        <div class="field"><label for="report-name">Name <span>optional</span></label><input id="report-name" type="text" placeholder="Your name" autocomplete="name"></div>
-        <button class="action secondary" id="report-button" type="button">Create PDF report&nbsp; ↗</button>
+        <div class="field">
+          <label data-i18n="sex">Sex</label>
+          <div class="segment">
+            <label><input type="radio" name="sex" value="female" checked><span data-i18n="female">Female</span></label>
+            <label><input type="radio" name="sex" value="male"><span data-i18n="male">Male</span></label>
+          </div>
+        </div>
+        <div class="field"><label for="activity" data-i18n="activity">Activity level</label><select id="activity">
+          <option value="1.2" data-i18n="act1">Exclusively sitting or lying lifestyle (elderly, frail people) (PAL 1.2)</option>
+          <option value="1.45" data-i18n="act2">Exclusively seated work with little or no strenuous leisure activity (office workers) (PAL 1.4-1.5)</option>
+          <option value="1.65" data-i18n="act3" selected>Seated work with some walking or standing (lab technicians, drivers) (PAL 1.6-1.7)</option>
+          <option value="1.85" data-i18n="act4">Mostly walking and standing work (homemakers, salespeople, servers, tradespeople) (PAL 1.8-1.9)</option>
+          <option value="2.2" data-i18n="act5">Physically demanding work (PAL 2.0-2.4)</option></select></div>
+        <div class="field"><label for="sport" data-i18n="sport">Exercise per week</label><select id="sport">
+          <option value="0" data-i18n="sport0">No regular exercise (PAL +0.0)</option>
+          <option value="0.3" data-i18n="sport1">Exercise or strenuous leisure activity (30-60 min, 4-5x/week) (PAL +0.3)</option></select></div>
+        <div class="field"><label for="body-type" data-i18n="bodyType">Body type</label><select id="body-type">
+          <option value="ectomorph" data-i18n="ecto">Ectomorph (lean, slender)</option>
+          <option value="endomorph" data-i18n="endo">Endomorph (stocky, sturdy)</option>
+          <option value="mesomorph" data-i18n="meso" selected>Mesomorph (athletic, in between)</option></select></div>
+        <div class="field"><label for="report-name">Name <span data-i18n="optional">optional</span></label><input id="report-name" type="text" data-i18n-ph="namePh" placeholder="Your name" autocomplete="name"></div>
+        <button class="action secondary" id="report-button" type="button"><span data-i18n="report">Create PDF report</span>&nbsp; ↗</button>
       </form>
 
       <section class="results" aria-live="polite">
         <article class="result-card featured">
-          <p class="eyebrow"><span class="water-icon" aria-hidden="true">🥗</span>Your total energy needs</p>
-          <div class="feature-line"><div><p class="feature-value" id="total-calories">2,391 kcal</p><p class="subtle">per day · including activity and exercise</p></div><span style="font-size: 28px; color: var(--yellow);">↗</span></div>
+          <p class="eyebrow"><span class="water-icon" aria-hidden="true">🥗</span><span data-i18n="totalNeeds">Your total energy needs</span></p>
+          <div class="feature-line"><div><p class="feature-value" id="total-calories"></p><p class="subtle" data-i18n="perDay">per day · including activity and exercise</p></div><span style="font-size: 28px; color: var(--yellow);">↗</span></div>
         </article>
         <div class="metric-grid">
-          <article class="metric"><span class="metric-label"><span class="water-icon" aria-hidden="true">🛏️</span>Basal metabolic rate</span><strong class="metric-value" id="bmr">1,490</strong><span class="metric-unit">kcal / day</span></article>
-          <article class="metric"><span class="metric-label"><span class="water-icon" aria-hidden="true">🏃</span>Activity energy</span><strong class="metric-value" id="activity-calories">901</strong><span class="metric-unit">kcal / day</span></article>
-          <article class="metric water-metric"><span class="metric-label"><span class="water-icon" aria-hidden="true">🥛</span>Water needs</span><strong class="metric-value" id="water">1.65–2.00</strong><span class="metric-unit">liters / day</span></article>
+          <article class="metric"><span class="metric-label"><span class="water-icon" aria-hidden="true">🛏️</span><span data-i18n="bmr">Basal metabolic rate</span></span><strong class="metric-value" id="bmr"></strong><span class="metric-unit" data-i18n="kcalDay">kcal / day</span></article>
+          <article class="metric"><span class="metric-label"><span class="water-icon" aria-hidden="true">🏃</span><span data-i18n="activityEnergy">Activity energy</span></span><strong class="metric-value" id="activity-calories"></strong><span class="metric-unit" data-i18n="kcalDay">kcal / day</span></article>
+          <article class="metric water-metric"><span class="metric-label"><span class="water-icon" aria-hidden="true">🥛</span><span data-i18n="water">Water needs</span></span><strong class="metric-value" id="water"></strong><span class="metric-unit" id="water-unit"></span></article>
         </div>
         <div class="split">
           <article class="result-card">
-            <p class="eyebrow">Body compass</p><h2 class="section-title">BMI-Check</h2>
-            <p class="bmi-number" id="bmi">22.9</p><span class="bmi-state" id="bmi-state">Normal weight</span>
-            <div class="bmi-scale"><div class="scale-bar"><span></span><span></span><span></span><span></span></div><div class="marker" id="bmi-marker" style="left: 43%;"></div><div class="scale-labels"><span>Under</span><span>Ideal range</span><span>Over</span><span>Obesity</span></div></div>
+            <p class="eyebrow" data-i18n="bodyCompass">Body compass</p><h2 class="section-title" data-i18n="bmiCheck">BMI check</h2>
+            <p class="bmi-number" id="bmi"></p><span class="bmi-state" id="bmi-state"></span>
+            <div class="bmi-scale"><div class="scale-bar"><span></span><span></span><span></span><span></span></div><div class="marker" id="bmi-marker" style="left: 43%;"></div><div class="scale-labels"><span data-i18n="scaleUnder">Under</span><span data-i18n="scaleIdeal">Ideal range</span><span data-i18n="scaleOver">Over</span><span data-i18n="scaleObese">Obesity</span></div></div>
             <p class="bmi-advice" id="bmi-advice"></p>
           </article>
           <article class="result-card">
-            <p class="eyebrow">Daily needs</p><h2 class="section-title">Macros</h2>
-            <div class="macro-row"><span>Carbs</span><div class="macro-track"><div class="macro-fill carbs" id="carbs-bar" style="width: 48%;"></div></div><span class="macro-value" id="carbs">287 g</span></div>
-            <div class="macro-row"><span>Fat</span><div class="macro-track"><div class="macro-fill fat" id="fat-bar" style="width: 27%;"></div></div><span class="macro-value" id="fat">72 g</span></div>
-            <div class="macro-row"><span>Protein</span><div class="macro-track"><div class="macro-fill protein" id="protein-bar" style="width: 25%;"></div></div><span class="macro-value" id="protein">149 g</span></div>
-            <p class="bmi-detail">The split is based on your body type and estimated needs.</p>
+            <p class="eyebrow" data-i18n="dailyNeeds">Daily needs</p><h2 class="section-title" data-i18n="macros">Macros</h2>
+            <div class="macro-row"><span data-i18n="carbs">Carbs</span><div class="macro-track"><div class="macro-fill carbs" id="carbs-bar" style="width: 48%;"></div></div><span class="macro-value" id="carbs"></span></div>
+            <div class="macro-row"><span data-i18n="fat">Fat</span><div class="macro-track"><div class="macro-fill fat" id="fat-bar" style="width: 27%;"></div></div><span class="macro-value" id="fat"></span></div>
+            <div class="macro-row"><span data-i18n="protein">Protein</span><div class="macro-track"><div class="macro-fill protein" id="protein-bar" style="width: 25%;"></div></div><span class="macro-value" id="protein"></span></div>
+            <p class="bmi-detail" data-i18n="splitNote">The split is based on your body type and estimated needs.</p>
           </article>
         </div>
       </section>
     </main>
-    <footer>Basal metabolic rate per the Harris-Benedict equation <br> 
-            Total energy needs: BMR × (PAL + exercise bonus). <br>
-            Water needs: 35–40 ml per kg of body weight (minus about 800 ml taken in through food). <br>
-            BMI reference ranges from age-based NRC values (USA). <br>
-            For health questions, please consult a professional.</footer>
+    <footer data-i18n-html="footer"></footer>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
   <script>
-    const form = document.querySelector('#energy-form');
-    const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
-    const decimal = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-    const setText = (id, value) => { document.querySelector(`#${id}`).textContent = value; };
-    const escapeHtml = (value) => value.replace(/[&<>'"]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character]));
+    const LB_PER_KG = 2.20462;
+    const CM_PER_IN = 2.54;
+    const FLOZ_PER_L = 33.814;
+
+    const I18N = {
+      en: {
+        locale: 'en-US',
+        title: 'Daily Energy | Energy Needs Calculator',
+        metaDesc: 'Personal energy needs calculator',
+        language: 'Language', units: 'Units',
+        eyebrow: 'Your energy and nutrient needs',
+        headerNote: 'Use these numbers as a guide for your day, not as a rigid target.',
+        yourDetails: 'Your details',
+        panelCopy: 'Your personal details help make the estimate more accurate.',
+        age: 'Age', years: 'years', height: 'Height', weight: 'Weight',
+        sex: 'Sex', female: 'Female', male: 'Male',
+        activity: 'Activity level',
+        act1: 'Exclusively sitting or lying lifestyle (elderly, frail people) (PAL 1.2)',
+        act2: 'Exclusively seated work with little or no strenuous leisure activity (office workers) (PAL 1.4-1.5)',
+        act3: 'Seated work with some walking or standing (lab technicians, drivers) (PAL 1.6-1.7)',
+        act4: 'Mostly walking and standing work (homemakers, salespeople, servers, tradespeople) (PAL 1.8-1.9)',
+        act5: 'Physically demanding work (PAL 2.0-2.4)',
+        sport: 'Exercise per week',
+        sport0: 'No regular exercise (PAL +0.0)',
+        sport1: 'Exercise or strenuous leisure activity (30-60 min, 4-5x/week) (PAL +0.3)',
+        bodyType: 'Body type',
+        ecto: 'Ectomorph (lean, slender)',
+        endo: 'Endomorph (stocky, sturdy)',
+        meso: 'Mesomorph (athletic, in between)',
+        optional: 'optional', namePh: 'Your name',
+        report: 'Create PDF report',
+        totalNeeds: 'Your total energy needs',
+        perDay: 'per day · including activity and exercise',
+        bmr: 'Basal metabolic rate', activityEnergy: 'Activity energy', water: 'Water needs',
+        kcalDay: 'kcal / day', litersDay: 'liters / day', flozDay: 'fl oz / day',
+        bodyCompass: 'Body compass', bmiCheck: 'BMI check',
+        scaleUnder: 'Under', scaleIdeal: 'Ideal range', scaleOver: 'Over', scaleObese: 'Obesity',
+        dailyNeeds: 'Daily needs', macros: 'Macros', carbs: 'Carbs', fat: 'Fat', protein: 'Protein',
+        splitNote: 'The split is based on your body type and estimated needs.',
+        footer: 'Basal metabolic rate per the Harris-Benedict equation <br>Total energy needs: BMR × (PAL + exercise bonus). <br>Water needs: 35–40 ml per kg of body weight (minus about 800 ml taken in through food). <br>BMI reference ranges from age-based NRC values (USA). <br>For health questions, please consult a professional.',
+        states: { age: 'Depends on age', under: 'Underweight', normal: 'Normal weight', over: 'Overweight', obese: 'Obesity' },
+        to: 'to',
+        adviceOver: (range, m) => `Your body weight is above the age-based normal range of ${range}.<br><br>To lose weight, reduce your energy intake by 200 to 500 kcal per day. That means:<br><br>Energy intake: <strong>${m.energy} kcal</strong><br>Carbs: <strong>${m.carbs} g</strong><br>Fat: <strong>${m.fat} g</strong><br>Protein: <strong>${m.protein} g</strong>.<br><br>Treat these figures as a rough guide only. Professional advice is recommended.`,
+        adviceUnder: range => `<strong>Note:</strong> Your body weight is below the age-based normal range of ${range}. Professional advice is recommended.`,
+        adviceIdeal: range => `Your body weight is within the age-based normal range of ${range}.`,
+        pdfUnavailable: 'The PDF download is unavailable right now. Please check your internet connection and try again.',
+        pdfTitle: 'Personal Energy and Nutrient Needs',
+        createdOn: 'Created on',
+        totalEnergy: 'Total energy needs', macronutrients: 'Macronutrients',
+        bmiNote: 'Note based on your BMI:',
+        fileName: 'daily-energy-report'
+      },
+      de: {
+        locale: 'de-DE',
+        title: 'Daily Energy | Energiebedarfsrechner',
+        metaDesc: 'Persönlicher Energiebedarfsrechner',
+        language: 'Sprache', units: 'Einheiten',
+        eyebrow: 'Dein Energie- und Nährstoffbedarf',
+        headerNote: 'Nutze diese Werte als Orientierung für deinen Tag - nicht als starres Ziel.',
+        yourDetails: 'Deine Daten',
+        panelCopy: 'Deine persönlichen Angaben helfen, um die Schätzung zu verbessern.',
+        age: 'Alter', years: 'Jahre', height: 'Körpergröße', weight: 'Gewicht',
+        sex: 'Geschlecht', female: 'Weiblich', male: 'Männlich',
+        activity: 'Aktivitätslevel',
+        act1: 'Ausschließlich sitzende oder liegende Lebensweise (Alte, gebrechliche Menschen) (PAL 1,2)',
+        act2: 'Ausschließlich sitzende Tätigkeit mit wenig oder keiner anstrengenden Freizeitaktivität (Büroangestellte) (PAL 1,4 - 1,5)',
+        act3: 'Sitzende Tätigkeit, zeitweise auch zusätzl. Energieaufwand für gehende oder stehende Tätigkeit (Laboranten, Kraftfahrer) (PAL 1,6 - 1,7)',
+        act4: 'Überwiegend gehende und stehende Arbeit (Hausfrauen, Verkäufer, Kellner, Handwerker) (PAL 1,8 - 1,9)',
+        act5: 'Körperlich anstrengende berufliche Arbeit (PAL 2,0 - 2,4)',
+        sport: 'Sport pro Woche',
+        sport0: 'Kein regelmäßiger Sport (PAL +0,0)',
+        sport1: 'Sportliche Betätigungen oder anstrengende Freizeitaktivitäten (30-60 Min. 4-5 x/Woche) (PAL +0,3)',
+        bodyType: 'Körpertyp',
+        ecto: 'Leptosomaler Typ – Ektomorph (hager, schlank)',
+        endo: 'Pyknischer Typ – Endomorph (kräftig)',
+        meso: 'Athletischer Typ – Mesomorph (Mischtyp)',
+        optional: 'optional', namePh: 'Dein Name',
+        report: 'PDF-Report erstellen',
+        totalNeeds: 'Dein Gesamtenergiebedarf',
+        perDay: 'pro Tag · inklusive Aktivität und Sport',
+        bmr: 'Grundumsatz', activityEnergy: 'Leistungsumsatz', water: 'Wasserbedarf',
+        kcalDay: 'kcal / Tag', litersDay: 'Liter / Tag', flozDay: 'fl oz / Tag',
+        bodyCompass: 'Körperkompass', bmiCheck: 'BMI-Check',
+        scaleUnder: 'Unter', scaleIdeal: 'Idealbereich', scaleOver: 'Über', scaleObese: 'Adipositas',
+        dailyNeeds: 'Tagesbedarf', macros: 'Makros', carbs: 'Kohlenhydrate', fat: 'Fette', protein: 'Eiweiß',
+        splitNote: 'Die Aufteilung orientiert sich an deinem Körpertyp und deinem geschätzten Bedarf.',
+        footer: 'Grundumsatz nach Harris-Benedict-Formel <br>Gesamtenergiebedarf: Grundumsatz × (PAL + Sportzuschlag). <br>Wasserbedarf: 35–40 ml pro kg Körpergewicht (minus 800 ml, die durch Ernährung aufgenommen werden). <br>BMI-Referenzbereiche nach altersabhängigen NRC-Werten (USA). <br>Bei gesundheitlichen Fragen bitte fachlich beraten lassen.',
+        states: { age: 'Altersabhängig', under: 'Untergewicht', normal: 'Normalgewicht', over: 'Übergewicht', obese: 'Adipositas' },
+        to: 'bis',
+        adviceOver: (range, m) => `Dein Körpergewicht liegt über dem altersbezogenen Normalbereich von ${range}.<br><br>Um Gewicht abzunehmen solltest du die Energiezufuhr um 200 bis 500 kcal pro Tag reduzieren. Das heißt<br><br>Energiezufuhr: <strong>${m.energy} kcal</strong><br>Kohlenhydrate: <strong>${m.carbs} g</strong><br>Fette: <strong>${m.fat} g</strong><br>Eiweiß: <strong>${m.protein} g</strong>.<br><br>Nimm diese Angaben nur als Richtwert. Eine fachliche Beratung wird empfohlen.`,
+        adviceUnder: range => `<strong>Hinweis:</strong> Dein Körpergewicht liegt unter dem altersbezogenen Normalbereich von ${range}. Eine fachliche Beratung wird empfohlen.`,
+        adviceIdeal: range => `Dein Körpergewicht liegt im altersbezogenen Normalbereich von ${range}.`,
+        pdfUnavailable: 'Der PDF-Download ist gerade nicht verfügbar. Bitte prüfe deine Internetverbindung und versuche es erneut.',
+        pdfTitle: 'Persönlicher Energie- und Nährstoffbedarf',
+        createdOn: 'Erstellt am',
+        totalEnergy: 'Gesamtenergiebedarf', macronutrients: 'Makronährstoffe',
+        bmiNote: 'Hinweis basierend auf deinem BMI:',
+        fileName: 'daily-energy-bericht'
+      }
+    };
+
+    const $ = selector => document.querySelector(selector);
+    const setText = (id, value) => { $(`#${id}`).textContent = value; };
+    const store = {
+      get: key => { try { return localStorage.getItem(key); } catch { return null; } },
+      set: (key, value) => { try { localStorage.setItem(key, value); } catch {} }
+    };
+
+    const browserLang = (navigator.language || 'en').toLowerCase();
+    let lang = store.get('daily-energy-lang') || (browserLang.startsWith('de') ? 'de' : 'en');
+    let units = store.get('daily-energy-units') || (browserLang === 'en-us' ? 'imperial' : 'metric');
+    if (!I18N[lang]) lang = 'en';
+    if (units !== 'metric' && units !== 'imperial') units = 'metric';
+    let t = I18N[lang];
+    let number, decimal;
+
+    function heightCm() {
+      if (units === 'metric') return Number($('#height').value);
+      const inches = Number($('#height-ft').value) * 12 + Number($('#height-in').value || 0);
+      return inches * CM_PER_IN;
+    }
+    function weightKg() {
+      const value = Number($('#weight').value);
+      return units === 'metric' ? value : value / LB_PER_KG;
+    }
+    const formatWeight = kg => units === 'metric' ? `${decimal.format(kg)} kg` : `${number.format(kg * LB_PER_KG)} lb`;
+
+    function applyLanguage() {
+      t = I18N[lang];
+      number = new Intl.NumberFormat(t.locale, { maximumFractionDigits: 0 });
+      decimal = new Intl.NumberFormat(t.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      document.documentElement.lang = lang;
+      document.title = t.title;
+      $('meta[name="description"]').setAttribute('content', t.metaDesc);
+      document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t[el.dataset.i18n]; });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t[el.dataset.i18nHtml]; });
+      document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t[el.dataset.i18nPh]; });
+      document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t[el.dataset.i18nAria]); });
+    }
+
+    function applyUnits(previous) {
+      const weight = $('#weight');
+      if (previous && previous !== units) {
+        if (units === 'imperial') {
+          const totalInches = Math.round(Number($('#height').value) / CM_PER_IN);
+          $('#height-ft').value = Math.floor(totalInches / 12);
+          $('#height-in').value = totalInches % 12;
+          weight.value = Math.round(Number(weight.value) * LB_PER_KG * 10) / 10;
+        } else {
+          const inches = Number($('#height-ft').value) * 12 + Number($('#height-in').value || 0);
+          $('#height').value = Math.round(inches * CM_PER_IN);
+          weight.value = Math.round(Number(weight.value) / LB_PER_KG * 10) / 10;
+        }
+      }
+      const imperial = units === 'imperial';
+      $('#height-metric').hidden = imperial;
+      $('#height-imperial').hidden = !imperial;
+      setText('weight-unit', imperial ? 'lb' : 'kg');
+      weight.min = imperial ? 77 : 35;
+      weight.max = imperial ? 550 : 250;
+      weight.step = 0.1;
+    }
 
     function calculate(event) {
-      if (event) event.preventDefault();
-      const age = Number(document.querySelector('#age').value);
-      const height = Number(document.querySelector('#height').value);
-      const weight = Number(document.querySelector('#weight').value);
-      const sex = document.querySelector('input[name="sex"]:checked').value;
-      const pal = Number(document.querySelector('#activity').value);
-      const sport = Number(document.querySelector('#sport').value);
-      const bodyType = document.querySelector('#body-type').value;
+      if (event && event.type === 'submit') event.preventDefault();
+      const age = Number($('#age').value);
+      const height = heightCm();
+      const weight = weightKg();
+      const sex = $('input[name="sex"]:checked').value;
+      const pal = Number($('#activity').value);
+      const sport = Number($('#sport').value);
+      const bodyType = $('#body-type').value;
       if (!age || !height || !weight) return;
 
       const bmr = sex === 'male'
         ? 66.47 + 13.7 * weight + 5 * height - 6.8 * age
         : 655.1 + 9.6 * weight + 1.8 * height - 4.7 * age;
-      const activityFactor = pal + sport;
-      const total = bmr * activityFactor;
+      const total = bmr * (pal + sport);
       const activityCalories = Math.max(0, total - bmr);
       const bmi = weight / ((height / 100) ** 2);
-      const macroRatios = { ectomorph: [0.4, 0.4, 0.2], endomorph: [0.6, 0.2, 0.2], mesomorph: [0.5, 0.3, 0.2] }[bodyType];
-      const [carbRatio, fatRatio, proteinRatio] = macroRatios;
+      const [carbRatio, fatRatio, proteinRatio] = { ectomorph: [0.4, 0.4, 0.2], endomorph: [0.6, 0.2, 0.2], mesomorph: [0.5, 0.3, 0.2] }[bodyType];
 
       const waterMinimum = Math.max(0, weight * 0.035 - 0.8);
       const waterMaximum = Math.max(0, weight * 0.04 - 0.8);
-      setText('total-calories', `${number.format(total)} kcal`); setText('bmr', number.format(bmr)); setText('activity-calories', number.format(activityCalories)); setText('water', `${decimal.format(waterMinimum)}–${decimal.format(waterMaximum)}`);
+      setText('total-calories', `${number.format(total)} kcal`);
+      setText('bmr', number.format(bmr));
+      setText('activity-calories', number.format(activityCalories));
+      if (units === 'metric') {
+        setText('water', `${decimal.format(waterMinimum)}–${decimal.format(waterMaximum)}`);
+        setText('water-unit', t.litersDay);
+      } else {
+        setText('water', `${number.format(waterMinimum * FLOZ_PER_L)}–${number.format(waterMaximum * FLOZ_PER_L)}`);
+        setText('water-unit', t.flozDay);
+      }
       setText('bmi', decimal.format(bmi));
+
       const bmiReference = age < 19 ? null : age < 25 ? { lower: 19, upper: 24 } : age < 35 ? { lower: 20, upper: 25 } : age < 45 ? { lower: 21, upper: 26 } : age < 55 ? { lower: 22, upper: 27 } : age < 65 ? { lower: 23, upper: 28 } : { lower: 24, upper: 29 };
-      const state = !bmiReference ? 'Depends on age' : bmi < bmiReference.lower ? 'Underweight' : bmi <= bmiReference.upper ? 'Normal weight' : bmi <= bmiReference.upper + 5 ? 'Overweight' : 'Obesity';
+      const state = !bmiReference ? t.states.age : bmi < bmiReference.lower ? t.states.under : bmi <= bmiReference.upper ? t.states.normal : bmi <= bmiReference.upper + 5 ? t.states.over : t.states.obese;
       setText('bmi-state', state);
-      const bmiAdvice = document.querySelector('#bmi-advice');
+
+      const bmiAdvice = $('#bmi-advice');
       bmiAdvice.className = 'bmi-advice';
       if (!bmiReference) {
         bmiAdvice.textContent = '';
       } else {
         const heightInMeters = height / 100;
-        const idealMinimum = bmiReference.lower * heightInMeters ** 2;
-        const idealMaximum = bmiReference.upper * heightInMeters ** 2;
-        const idealWeight = `${decimal.format(idealMinimum)} to ${decimal.format(idealMaximum)} kg`;
+        const idealWeight = `${formatWeight(bmiReference.lower * heightInMeters ** 2)} ${t.to} ${formatWeight(bmiReference.upper * heightInMeters ** 2)}`;
         if (bmi > bmiReference.upper) {
           bmiAdvice.classList.add(bmi > bmiReference.upper + 5 ? 'obesity' : 'overweight');
-          const reducedMinimum = total - 500;
-          const reducedMaximum = total - 200;
-          const reducedMacros = energy => ({
-            carbs: energy * carbRatio * 0.25,
-            fat: energy * fatRatio / 9,
-            protein: energy * proteinRatio / 4
+          const low = total - 500;
+          const high = total - 200;
+          const range = (a, b) => `${number.format(a)} - ${number.format(b)}`;
+          bmiAdvice.innerHTML = t.adviceOver(idealWeight, {
+            energy: range(low, high),
+            carbs: range(low * carbRatio / 4, high * carbRatio / 4),
+            fat: range(low * fatRatio / 9, high * fatRatio / 9),
+            protein: range(low * proteinRatio / 4, high * proteinRatio / 4)
           });
-          const minimumMacros = reducedMacros(reducedMinimum);
-          const maximumMacros = reducedMacros(reducedMaximum);
-          bmiAdvice.innerHTML = `Your body weight is above the age-based normal range of ${idealWeight}.<br><br>To lose weight, reduce your energy intake by 200 to 500 kcal per day. That means:<br><br>Energy intake: <strong>${number.format(reducedMinimum)} - ${number.format(reducedMaximum)} kcal</strong><br>Carbs: <strong>${number.format(minimumMacros.carbs)} - ${number.format(maximumMacros.carbs)} g</strong><br>Fat: <strong>${number.format(minimumMacros.fat)} - ${number.format(maximumMacros.fat)} g</strong><br>Protein: <strong>${number.format(minimumMacros.protein)} - ${number.format(maximumMacros.protein)} g</strong>.<br><br>Treat these figures as a rough guide only. Professional advice is recommended.`;
         } else if (bmi < bmiReference.lower) {
           bmiAdvice.classList.add('underweight');
-          bmiAdvice.innerHTML = `<strong>Note:</strong> Your body weight is below the age-based normal range of ${idealWeight}. Professional advice is recommended.`;
+          bmiAdvice.innerHTML = t.adviceUnder(idealWeight);
         } else {
           bmiAdvice.classList.add('ideal');
-          bmiAdvice.innerHTML = `Your body weight is within the age-based normal range of ${idealWeight}.`;
+          bmiAdvice.innerHTML = t.adviceIdeal(idealWeight);
         }
       }
-      const bmiScale = document.querySelector('.bmi-scale');
+
+      const bmiScale = $('.bmi-scale');
       const bmiScaleMin = 10;
       const bmiScaleMax = 40;
       if (!bmiReference) {
         bmiScale.style.setProperty('--bmi-scale-columns', '28.33% 21.33% 17% 33.33%');
       } else {
-        const idealRange = `${decimal.format(bmiReference.lower)} to ${decimal.format(bmiReference.upper)}`;
         const overweightEnd = Math.min(40, bmiReference.upper + 5);
-        bmiScale.style.setProperty('--bmi-scale-columns', `${(bmiReference.lower - bmiScaleMin) / (bmiScaleMax - bmiScaleMin) * 100}% ${(bmiReference.upper - bmiReference.lower) / (bmiScaleMax - bmiScaleMin) * 100}% ${(overweightEnd - bmiReference.upper) / (bmiScaleMax - bmiScaleMin) * 100}% ${(bmiScaleMax - overweightEnd) / (bmiScaleMax - bmiScaleMin) * 100}%`);
+        const pct = v => `${v / (bmiScaleMax - bmiScaleMin) * 100}%`;
+        bmiScale.style.setProperty('--bmi-scale-columns', `${pct(bmiReference.lower - bmiScaleMin)} ${pct(bmiReference.upper - bmiReference.lower)} ${pct(overweightEnd - bmiReference.upper)} ${pct(bmiScaleMax - overweightEnd)}`);
       }
-      document.querySelector('#bmi-marker').style.left = `${Math.min(98, Math.max(2, ((bmi - bmiScaleMin) / (bmiScaleMax - bmiScaleMin)) * 100))}%`;
-      setText('carbs', `${number.format(total * carbRatio * 0.25)} g`); setText('fat', `${number.format(total * fatRatio / 9)} g`); setText('protein', `${number.format(total * proteinRatio / 4)} g`);
-      document.querySelector('#carbs-bar').style.width = `${carbRatio * 100}%`; document.querySelector('#fat-bar').style.width = `${fatRatio * 100}%`; document.querySelector('#protein-bar').style.width = `${proteinRatio * 100}%`;
+      $('#bmi-marker').style.left = `${Math.min(98, Math.max(2, ((bmi - bmiScaleMin) / (bmiScaleMax - bmiScaleMin)) * 100))}%`;
+      setText('carbs', `${number.format(total * carbRatio / 4)} g`);
+      setText('fat', `${number.format(total * fatRatio / 9)} g`);
+      setText('protein', `${number.format(total * proteinRatio / 4)} g`);
+      $('#carbs-bar').style.width = `${carbRatio * 100}%`;
+      $('#fat-bar').style.width = `${fatRatio * 100}%`;
+      $('#protein-bar').style.width = `${proteinRatio * 100}%`;
     }
+
+    const form = $('#energy-form');
     form.addEventListener('submit', calculate);
     form.querySelectorAll('input, select').forEach(field => {
       field.addEventListener('input', calculate);
       field.addEventListener('change', calculate);
     });
-    document.querySelector('#report-button').addEventListener('click', () => {
+
+    document.querySelectorAll('input[name="lang"]').forEach(radio => radio.addEventListener('change', () => {
+      lang = radio.value;
+      store.set('daily-energy-lang', lang);
+      applyLanguage();
+      calculate();
+    }));
+    document.querySelectorAll('input[name="units"]').forEach(radio => radio.addEventListener('change', () => {
+      const previous = units;
+      units = radio.value;
+      store.set('daily-energy-units', units);
+      applyUnits(previous);
+      calculate();
+    }));
+
+    $('#report-button').addEventListener('click', () => {
       const JsPDF = window.jspdf?.jsPDF;
       if (!JsPDF) {
-        window.alert('The PDF download is unavailable right now. Please check your internet connection and try again.');
+        window.alert(t.pdfUnavailable);
         return;
       }
 
       const report = new JsPDF();
-      const pdfDate = new Date().toLocaleDateString('en-US');
-      const pdfName = document.querySelector('#report-name').value.trim();
+      const pdfDate = new Date().toLocaleDateString(t.locale);
+      const pdfName = $('#report-name').value.trim();
       const rows = [
-        ['Total energy needs', document.querySelector('#total-calories').textContent],
-        ['Basal metabolic rate', `${document.querySelector('#bmr').textContent} kcal`],
-        ['Activity energy', `${document.querySelector('#activity-calories').textContent} kcal`],
-        ['Macronutrients', `Carbs ${document.querySelector('#carbs').textContent} · Fat ${document.querySelector('#fat').textContent} · Protein ${document.querySelector('#protein').textContent}`],
-        ['Water needs', `${document.querySelector('#water').textContent} liters / day`],
-        ['BMI', `${document.querySelector('#bmi').textContent} · ${document.querySelector('#bmi-state').textContent}`]
+        [t.totalEnergy, $('#total-calories').textContent],
+        [t.bmr, `${$('#bmr').textContent} kcal`],
+        [t.activityEnergy, `${$('#activity-calories').textContent} kcal`],
+        [t.macronutrients, `${t.carbs} ${$('#carbs').textContent} · ${t.fat} ${$('#fat').textContent} · ${t.protein} ${$('#protein').textContent}`],
+        [t.water, `${$('#water').textContent} ${$('#water-unit').textContent}`],
+        ['BMI', `${$('#bmi').textContent} · ${$('#bmi-state').textContent}`]
       ];
 
       report.setFont('helvetica', 'bold');
       report.setFontSize(19);
       report.setTextColor(7, 83, 79);
-      report.text('Personal Energy and Nutrient Needs', 20, 25);
+      report.text(t.pdfTitle, 20, 25);
       report.setFont('helvetica', 'normal');
       report.setFontSize(10);
       report.setTextColor(100, 115, 116);
-      report.text(`${pdfName ? `${pdfName} · ` : ''}Created on ${pdfDate}`, 20, 34);
+      report.text(`${pdfName ? `${pdfName} · ` : ''}${t.createdOn} ${pdfDate}`, 20, 34);
       report.setDrawColor(220, 230, 223);
       report.line(20, 41, 190, 41);
 
@@ -325,7 +542,7 @@
         y += 7;
       });
 
-      const bmiAdvice = document.querySelector('#bmi-advice').innerText.trim();
+      const bmiAdvice = $('#bmi-advice').innerText.trim();
       if (bmiAdvice) {
         const adviceLines = report.splitTextToSize(bmiAdvice, 170);
         const sectionHeight = 14 + adviceLines.length * 4.5;
@@ -336,44 +553,20 @@
         report.setFont('helvetica', 'bold');
         report.setFontSize(11);
         report.setTextColor(7, 83, 79);
-        report.text('Note based on your BMI:', 20, y + 5);
+        report.text(t.bmiNote, 20, y + 5);
         report.setFont('helvetica', 'normal');
         report.setFontSize(9);
         report.setTextColor(22, 36, 38);
         report.text(adviceLines, 20, y + 12);
       }
-      report.save(`daily-energy-report-${new Date().toISOString().slice(0, 10)}.pdf`);
-      return;
-
-      const reportName = escapeHtml(document.querySelector('#report-name').value.trim());
-      const reportDate = new Date().toLocaleDateString('de-DE');
-      const email = '';
-      const reportWindow = window.open('', '_blank');
-      if (!reportWindow) {
-        window.alert('Bitte erlaube Pop-ups, um den PDF-Bericht zu öffnen.');
-        return;
-      }
-      const reportHtml = `<!doctype html><html lang="en"><head><meta charset="UTF-8"><title>Daily Energy Bericht</title><style>body{font:16px Arial,sans-serif;max-width:720px;margin:48px auto;color:#162426}h1{font:700 34px Georgia,serif;color:#07534f}.date{color:#647374;font-size:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:28px 0}.item{border:1px solid #dce6df;border-radius:10px;padding:16px}.label{display:block;color:#647374;font-size:12px;margin-bottom:7px}.value{font-size:23px;font-weight:700}.note{border-top:1px solid #dce6df;padding-top:16px;color:#647374;font-size:12px;line-height:1.5}@media print{body{margin:20px}}</style></head><body><h1>Daily Energy</h1><p class="date">Persönlicher Energie-Check · ${new Date().toLocaleDateString('de-DE')}</p><div class="grid"><div class="item"><span class="label">Gesamtenergie</span><span class="value">${document.querySelector('#total-calories').textContent}</span></div><div class="item"><span class="label">Grundumsatz</span><span class="value">${document.querySelector('#bmr').textContent} kcal</span></div><div class="item"><span class="label">Leistungsumsatz</span><span class="value">${document.querySelector('#activity-calories').textContent} kcal</span></div><div class="item"><span class="label">Wasserbedarf</span><span class="value">${document.querySelector('#water').textContent} Liter</span></div><div class="item"><span class="label">BMI</span><span class="value">${document.querySelector('#bmi').textContent} · ${document.querySelector('#bmi-state').textContent}</span></div><div class="item"><span class="label">Makros</span><span class="value">KH ${document.querySelector('#carbs').textContent} · F ${document.querySelector('#fat').textContent} · E ${document.querySelector('#protein').textContent}</span></div></div><p class="note">Orientierungswerte nach der revidierten Harris-Benedict-Formel. Wasser: 35–40 ml pro kg Körpergewicht minus 800 ml. Bitte im Druckdialog „Als PDF speichern“ wählen und die Datei anschließend an ${email} anhängen.</p></body></html>`;
-      reportWindow.document.write(reportHtml.replace('Bitte im Druckdialog „Als PDF speichern“ wählen und die Datei anschließend an  anhängen.', 'Bitte im Druckdialog „Als PDF speichern“ wählen.'));
-      reportWindow.document.close();
-      reportWindow.document.querySelector('.date').remove();
-      reportWindow.document.body.insertAdjacentHTML('afterbegin', `${reportName ? `<p style="color:#647374;font-size:14px;margin:0 0 8px">${reportName}</p>` : ''}<p style="color:#647374;font-size:12px;margin:0 0 24px">Erstellt am ${reportDate}</p>`);
-      reportWindow.document.title = 'Persönlicher Energie- und Nährstoffbedarf';
-      reportWindow.document.querySelector('h1').textContent = 'Persönlicher Energie- und Nährstoffbedarf';
-      const reportGrid = reportWindow.document.querySelector('.grid');
-      const reportItems = [...reportGrid.querySelectorAll('.item')];
-      const macroItem = reportItems[5];
-      reportItems[0].querySelector('.label').textContent = 'Gesamtenergiebedarf';
-      macroItem.querySelector('.label').textContent = 'Makronährstoffe';
-      macroItem.querySelector('.value').textContent = `Kohlenhydrate ${document.querySelector('#carbs').textContent} · Fette ${document.querySelector('#fat').textContent} · Eiweiß ${document.querySelector('#protein').textContent}`;
-      const orderedItems = [reportItems[0], reportItems[1], reportItems[2], macroItem, reportItems[3], reportItems[4]];
-      reportGrid.replaceChildren(...orderedItems);
-      reportGrid.style.display = 'block';
-      orderedItems.forEach(item => { item.style.marginBottom = '12px'; });
-      reportWindow.document.querySelector('.note').remove();
-      reportWindow.focus();
-      reportWindow.print();
+      report.save(`${t.fileName}-${new Date().toISOString().slice(0, 10)}.pdf`);
     });
+
+    $(`input[name="lang"][value="${lang}"]`).checked = true;
+    $(`input[name="units"][value="${units}"]`).checked = true;
+    if (units === 'imperial') $('#weight').value = 154;
+    applyLanguage();
+    applyUnits();
     calculate();
   </script>
 </body>

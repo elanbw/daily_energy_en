@@ -1,6 +1,6 @@
 # daily_energy (English)
 
-English translation of [maria-steps/daily_energy_public](https://github.com/maria-steps/daily_energy_public).
+English translation (with an EN/DE language toggle and metric/imperial units) of [maria-steps/daily_energy_public](https://github.com/maria-steps/daily_energy_public).
 A web app that calculates basal metabolic rate, activity energy, and total daily energy needs.
 
 ## Calculations
