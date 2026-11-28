@@ -1,12 +1,14 @@
-# daily_energy
-WebApp zur Berechnung von Grund- und Leistungsumsatz sowie Gesamtenergiebedarf
+# daily_energy (English)
 
-## Berechnung
-- Grundumsatz: nach Harris-Benedict-Formel
-- Gesamtenergiebedarf: Grundumsatz × (PAL + Sportzuschlag).
-- Wasserbedarf: 35–40 ml pro kg Körpergewicht (minus 800 ml, die in etwa durch Ernährung aufgenommen werden).
-- BMI-Referenzbereiche nach altersabhängigen NRC-Werten (USA).
+English translation of [maria-steps/daily_energy_public](https://github.com/maria-steps/daily_energy_public).
+A web app that calculates basal metabolic rate, activity energy, and total daily energy needs.
 
-Die Aktivitätsstufen orientieren sich an den PAL-Bereichen der DGE. Für die
-Berechnung wird der ausgewählte PAL-Mittelwert verwendet; zusätzlicher Sport
-erhöht den Faktor um 0,3.
+## Calculations
+- Basal metabolic rate: Harris-Benedict equation
+- Total energy needs: BMR × (PAL + exercise bonus)
+- Water needs: 35–40 ml per kg of body weight (minus 800 ml, roughly what food provides)
+- BMI reference ranges: age-based NRC values (USA)
+
+The activity levels follow the DGE (German Nutrition Society) PAL ranges. The
+calculation uses the midpoint of the selected PAL range; regular exercise adds 0.3
+to the factor.
