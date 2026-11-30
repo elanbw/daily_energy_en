@@ -230,7 +230,7 @@
   <script>
     const LB_PER_KG = 2.20462;
     const CM_PER_IN = 2.54;
-    const FLOZ_PER_L = 33.814;
+    const CUPS_PER_L = 4.22675; // US cups (236.6 ml)
 
     const I18N = {
       en: {
@@ -262,7 +262,7 @@
         totalNeeds: 'Your total energy needs',
         perDay: 'per day · including activity and exercise',
         bmr: 'Basal metabolic rate', activityEnergy: 'Activity energy', water: 'Water needs',
-        kcalDay: 'kcal / day', litersDay: 'liters / day', flozDay: 'fl oz / day',
+        kcalDay: 'kcal / day', litersDay: 'liters / day', cupsDay: 'cups / day',
         bodyCompass: 'Body compass', bmiCheck: 'BMI check',
         scaleUnder: 'Under', scaleIdeal: 'Ideal range', scaleOver: 'Over', scaleObese: 'Obesity',
         dailyNeeds: 'Daily needs', macros: 'Macros', carbs: 'Carbs', fat: 'Fat', protein: 'Protein',
@@ -276,7 +276,7 @@
         pdfUnavailable: 'The PDF download is unavailable right now. Please check your internet connection and try again.',
         pdfTitle: 'Personal Energy and Nutrient Needs',
         createdOn: 'Created on',
-        totalEnergy: 'Total energy needs', macronutrients: 'Macronutrients',
+        totalEnergy: 'Total energy needs', macronutrients: 'Macronutrients', yourInputs: 'Your details',
         bmiNote: 'Note based on your BMI:',
         fileName: 'daily-energy-report'
       },
@@ -309,7 +309,7 @@
         totalNeeds: 'Dein Gesamtenergiebedarf',
         perDay: 'pro Tag · inklusive Aktivität und Sport',
         bmr: 'Grundumsatz', activityEnergy: 'Leistungsumsatz', water: 'Wasserbedarf',
-        kcalDay: 'kcal / Tag', litersDay: 'Liter / Tag', flozDay: 'fl oz / Tag',
+        kcalDay: 'kcal / Tag', litersDay: 'Liter / Tag', cupsDay: 'Cups / Tag',
         bodyCompass: 'Körperkompass', bmiCheck: 'BMI-Check',
         scaleUnder: 'Unter', scaleIdeal: 'Idealbereich', scaleOver: 'Über', scaleObese: 'Adipositas',
         dailyNeeds: 'Tagesbedarf', macros: 'Makros', carbs: 'Kohlenhydrate', fat: 'Fette', protein: 'Eiweiß',
@@ -323,7 +323,7 @@
         pdfUnavailable: 'Der PDF-Download ist gerade nicht verfügbar. Bitte prüfe deine Internetverbindung und versuche es erneut.',
         pdfTitle: 'Persönlicher Energie- und Nährstoffbedarf',
         createdOn: 'Erstellt am',
-        totalEnergy: 'Gesamtenergiebedarf', macronutrients: 'Makronährstoffe',
+        totalEnergy: 'Gesamtenergiebedarf', macronutrients: 'Makronährstoffe', yourInputs: 'Deine Daten',
         bmiNote: 'Hinweis basierend auf deinem BMI:',
         fileName: 'daily-energy-bericht'
       }
@@ -419,8 +419,8 @@
         setText('water', `${decimal.format(waterMinimum)}–${decimal.format(waterMaximum)}`);
         setText('water-unit', t.litersDay);
       } else {
-        setText('water', `${number.format(waterMinimum * FLOZ_PER_L)}–${number.format(waterMaximum * FLOZ_PER_L)}`);
-        setText('water-unit', t.flozDay);
+        setText('water', `${decimal.format(waterMinimum * CUPS_PER_L)}–${decimal.format(waterMaximum * CUPS_PER_L)}`);
+        setText('water-unit', t.cupsDay);
       }
       setText('bmi', decimal.format(bmi));
 
@@ -505,7 +505,13 @@
       const report = new JsPDF();
       const pdfDate = new Date().toLocaleDateString(t.locale);
       const pdfName = $('#report-name').value.trim();
+      const heightText = units === 'metric'
+        ? `${$('#height').value} cm`
+        : `${$('#height-ft').value} ft ${$('#height-in').value || 0} in`;
+      const weightText = `${$('#weight').value.replace('.', t.locale === 'de-DE' ? ',' : '.')} ${units === 'metric' ? 'kg' : 'lb'}`;
+      const sexText = t[$('input[name="sex"]:checked').value];
       const rows = [
+        [t.yourInputs, `${t.age} ${$('#age').value} · ${sexText} · ${heightText} · ${weightText}`],
         [t.totalEnergy, $('#total-calories').textContent],
         [t.bmr, `${$('#bmr').textContent} kcal`],
         [t.activityEnergy, `${$('#activity-calories').textContent} kcal`],
@@ -534,7 +540,7 @@
         report.setFont('helvetica', 'bold');
         report.setFontSize(12);
         report.setTextColor(22, 36, 38);
-        const valueLines = report.splitTextToSize(value, 165);
+        const valueLines = report.splitTextToSize(value.replace(/–/g, ' - '), 165);
         report.text(valueLines, 20, y + 7);
         y += 14 + (valueLines.length - 1) * 6;
         report.setDrawColor(220, 230, 223);
